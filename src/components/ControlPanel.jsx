@@ -14,13 +14,6 @@ import {
   HelpCircle
 } from 'lucide-react';
 
-const InstagramIcon = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-  </svg>
-);
 
 const GithubIcon = ({ size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -162,6 +155,54 @@ const ControlPanel = ({
                   style={{ width: '100%', accentColor: settings.color }}
                 />
               </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', color: 'rgba(255, 255, 255, 0.5)', marginBottom: '8px' }}>
+                  Snap Sensitivity: {
+                    settings.snapSensitivity === 'low' ? 'Low' :
+                    settings.snapSensitivity === 'high' ? 'High' : 'Adaptive'
+                  }
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="2"
+                  step="1"
+                  value={
+                    settings.snapSensitivity === 'low' ? 0 :
+                    settings.snapSensitivity === 'high' ? 2 : 1
+                  }
+                  onChange={(e) => {
+                    const vals = ['low', 'adaptive', 'high'];
+                    onSettingsChange({ snapSensitivity: vals[parseInt(e.target.value)] });
+                  }}
+                  style={{ width: '100%', accentColor: settings.color }}
+                />
+              </div>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: '4px'
+              }}>
+                <span style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.5)' }}>Auto-Shape Snap</span>
+                <button
+                  onClick={() => onSettingsChange({ enableShapeSnap: !settings.enableShapeSnap })}
+                  style={{
+                    backgroundColor: settings.enableShapeSnap ? settings.color : 'rgba(255, 255, 255, 0.1)',
+                    border: 'none',
+                    borderRadius: '12px',
+                    padding: '6px 12px',
+                    color: settings.enableShapeSnap ? '#000' : '#fff',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                    boxShadow: settings.enableShapeSnap ? `0 0 10px ${settings.color}` : 'none',
+                  }}
+                >
+                  {settings.enableShapeSnap ? 'ENABLED' : 'DISABLED'}
+                </button>
+              </div>
             </div>
 
             {/* Action Buttons */}
@@ -200,22 +241,7 @@ const ControlPanel = ({
         justifyContent: 'center',
       }}>
         <a
-          href="https://www.instagram.com/code.akshat.in/"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            color: 'rgba(255, 255, 255, 0.6)',
-            transition: 'color 0.2s, transform 0.2s',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#E1306C'; e.currentTarget.style.transform = 'scale(1.2)'; }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.6)'; e.currentTarget.style.transform = 'scale(1)'; }}
-        >
-          <InstagramIcon size={20} />
-        </a>
-        <a
-          href="https://github.com/Axshatt"
+          href="https://github.com/rajatranjan06-source"
           target="_blank"
           rel="noopener noreferrer"
           style={{
@@ -229,14 +255,6 @@ const ControlPanel = ({
         >
           <GithubIcon size={20} />
         </a>
-        <span style={{
-          fontSize: '10px',
-          color: 'rgba(255, 255, 255, 0.35)',
-          fontWeight: 500,
-          letterSpacing: '0.05em',
-        }}>
-          @code.akshat.in
-        </span>
       </div>
     </div>
   );

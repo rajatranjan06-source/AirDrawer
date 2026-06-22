@@ -8,6 +8,8 @@ export const CONTROL_GESTURES = {
   MOVE: 'CTRL_MOVE',
   SCALE: 'CTRL_SCALE',
   ROTATE: 'CTRL_ROTATE',
+  CONFIRM: 'CTRL_CONFIRM', // 👍 Thumbs Up
+  GRAB: 'CTRL_GRAB',       // ✊ Closed Fist
 };
 
 /**
@@ -56,7 +58,9 @@ export class GestureInterpreter {
     };
 
     if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+      this.controlGesture = CONTROL_GESTURES.IDLE;
       this.lastPinchDistance = null;
+      this.lastFingerDistance = null;
       this.lastHandAngle = null;
       return output;
     }
@@ -68,7 +72,9 @@ export class GestureInterpreter {
     if (results.multiHandLandmarks.length === 1) {
       // Only one hand: treat it as primary (drawing hand)
       primaryLandmarks = results.multiHandLandmarks[0];
+      this.controlGesture = CONTROL_GESTURES.IDLE;
       this.lastPinchDistance = null;
+      this.lastFingerDistance = null;
       this.lastHandAngle = null;
     } else if (results.multiHandLandmarks.length >= 2) {
       // Two hands detected: use handedness to assign roles
@@ -119,13 +125,17 @@ export class GestureInterpreter {
         this._lastControlGesture = rawGesture;
       }
 
+      this.controlGesture = result.gesture;
+
       output.secondary.gesture = result.gesture;
       output.secondary.landmark = secondaryLandmarks[8];
       output.secondary.fingertips = [4, 8, 12, 16, 20].map(i => secondaryLandmarks[i]);
       output.secondary.pinchDelta = result.pinchDelta;
       output.secondary.angleDelta = result.angleDelta;
     } else {
+      this.controlGesture = CONTROL_GESTURES.IDLE;
       this.lastPinchDistance = null;
+      this.lastFingerDistance = null;
       this.lastHandAngle = null;
       this._lastControlGesture = CONTROL_GESTURES.IDLE;
       this._idleFrameCount = 0;
@@ -164,8 +174,40 @@ export class GestureInterpreter {
     // Hand angle (wrist → middle finger base)
     const handAngle = Math.atan2(middleBase.y - wrist.y, middleBase.x - wrist.x);
 
-    // === SCALE: Pinch gesture (thumb + index very close) ===
-    if (pinchDist < 0.06) {
+    // === 1. CONFIRM: Thumbs Up (Thumb extended up, other fingers down) ===
+    const thumbUp = thumbTip.y < landmarks[3].y && thumbTip.y < landmarks[2].y && thumbTip.y < landmarks[17].y;
+    if (thumbUp && !indexUp && !middleUp && !ringUp && !pinkyUp) {
+      result.gesture = CONTROL_GESTURES.CONFIRM;
+      this.lastPinchDistance = null;
+      this.lastHandAngle = null;
+      return result;
+    }
+
+    // === 2. GRAB: Closed Fist (All fingers down) ===
+    // Grabs and holds shape for Drag-to-Delete.
+    if (!indexUp && !middleUp && !ringUp && !pinkyUp) {
+      result.gesture = CONTROL_GESTURES.GRAB;
+      this.lastPinchDistance = null;
+      this.lastHandAngle = null;
+      return result;
+    }
+
+    // === 3. MOVE: Two fingers up (Index + Middle) ===
+    // Translates/moves the nearest stroke.
+    if (indexUp && middleUp && !ringUp && !pinkyUp) {
+      result.gesture = CONTROL_GESTURES.MOVE;
+      this.lastPinchDistance = null;
+      this.lastHandAngle = null;
+      return result;
+    }
+
+    // === 4. SCALE: Pinch & Spread ===
+    // Scales the stroke size.
+    // If we were already in SCALE and middle, ring, pinky are still down, we remain in SCALE.
+    const wasScaling = this.controlGesture === CONTROL_GESTURES.SCALE;
+    const keepScaling = wasScaling && (!middleUp && !ringUp && !pinkyUp);
+
+    if (keepScaling || (pinchDist < 0.06 && !middleUp && !ringUp && !pinkyUp)) {
       result.gesture = CONTROL_GESTURES.SCALE;
       if (this.lastPinchDistance !== null) {
         result.pinchDelta = pinchDist - this.lastPinchDistance;
@@ -176,24 +218,18 @@ export class GestureInterpreter {
     }
     this.lastPinchDistance = null;
 
-    // === ROTATE: All fingers up (open palm) + wrist twist ===
+    // === 5. ROTATE: All fingers up (open palm) + wrist twist ===
     if (indexUp && middleUp && ringUp && pinkyUp) {
       result.gesture = CONTROL_GESTURES.ROTATE;
       if (this.lastHandAngle !== null) {
         result.angleDelta = handAngle - this.lastHandAngle;
-        // Clamp to avoid huge jumps
         if (Math.abs(result.angleDelta) > Math.PI) result.angleDelta = 0;
       }
       this.lastHandAngle = handAngle;
+      this.lastPinchDistance = null;
       return result;
     }
     this.lastHandAngle = null;
-
-    // === MOVE: Two fingers up (index + middle) ===
-    if (indexUp && middleUp && !ringUp && !pinkyUp) {
-      result.gesture = CONTROL_GESTURES.MOVE;
-      return result;
-    }
 
     return result;
   }

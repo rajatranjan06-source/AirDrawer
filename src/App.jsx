@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import CameraView from './components/CameraView';
 import DrawingCanvas from './components/DrawingCanvas';
 import HelpPanel from './components/HelpPanel';
@@ -13,7 +13,11 @@ function App() {
     color: '#00ffff',
     lineWidth: 8,
     glowIntensity: 20,
+    enableShapeSnap: true,
+    snapSensitivity: 'adaptive',
   });
+
+
 
   // Primary hand (drawing)
   const [gesture, setGesture] = useState(GESTURES.IDLE);
@@ -223,6 +227,8 @@ function App() {
           👋 Raise your hand to start drawing
         </div>
       )}
+
+
     </div>
   );
 }

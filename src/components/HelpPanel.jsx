@@ -6,25 +6,26 @@ const gestures = [
   {
     section: 'Right Hand (Draw)',
     items: [
-      { emoji: '☝️', gesture: 'Index finger up', action: 'Draw strokes' },
-      { emoji: '🤏', gesture: 'Pinch (thumb + index)', action: 'Erase nearby strokes' },
-      { emoji: '✊', gesture: 'Fist', action: 'Clear all' },
+      { emoji: '☝️', gesture: 'Index Up', action: 'Start drawing a stroke' },
+      { emoji: '🤏', gesture: 'Pinch (Thumb + Index)', action: 'Selective eraser (fingertip touch)' },
     ],
   },
   {
     section: 'Left Hand (Control)',
     items: [
-      { emoji: '✌️', gesture: 'Two fingers up', action: 'Select & Move stroke' },
-      { emoji: '🤏', gesture: 'Pinch + spread/close', action: 'Scale stroke' },
-      { emoji: '🖐️', gesture: 'Open palm + twist', action: 'Rotate stroke' },
+      { emoji: '✊', gesture: 'Closed Fist (Grab)', action: 'Select & hold shape (drag to bin to delete)' },
+      { emoji: '✌️', gesture: 'Two Fingers', action: 'Move nearest stroke (Blue crosshair + glow)' },
+      { emoji: '🤏', gesture: 'Pinch & Spread', action: 'Scale stroke size (Concentric rings + % label)' },
+      { emoji: '🤚', gesture: 'Open Palm', action: 'Rotate stroke (Orange arc + snap points)' },
+      { emoji: '👍', gesture: 'Thumbs Up', action: 'Shortcut to confirm & morph shape snap' },
     ],
   },
   {
     section: 'Tips',
     items: [
       { emoji: '💡', gesture: 'One hand only', action: 'Auto-assigned as draw hand' },
-      { emoji: '📐', gesture: 'Release rotate', action: 'Snaps to nearest 45°' },
-      { emoji: '🌀', gesture: 'Release move', action: 'Slight inertia drift' },
+      { emoji: '✨', gesture: 'Auto-Shape Snap', action: 'Sloppy shapes show glowing holographic preview' },
+      { emoji: '🔘', gesture: 'Apply Snap', action: 'Hover index finger over [Snap to Perfect] button or Thumbs Up' },
     ],
   },
 ];

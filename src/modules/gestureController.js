@@ -3,7 +3,6 @@ export const GESTURES = {
   DRAW: 'DRAW',
   ERASE: 'ERASE',
   CLEAR: 'CLEAR',
-  MOVE: 'MOVE',
 };
 
 export class GestureController {
@@ -40,19 +39,9 @@ export class GestureController {
       return GESTURES.ERASE;
     }
 
-    // 2. Fist (No fingers up) -> CLEAR (Maybe needs a hold time)
-    if (!indexUp && !middleUp && !ringUp && !pinkyUp && !thumbUp) {
-      return GESTURES.CLEAR;
-    }
+    // 2. Three-finger Clear gesture has been disabled in favor of Drag-to-Delete.
 
-    // 3. Two Fingers (Index + Middle) -> MOVE
-    // Ignore thumb as thumb position can be ambiguous
-    if (indexUp && middleUp && !ringUp && !pinkyUp) {
-      return GESTURES.MOVE;
-    }
-
-    // 4. Index Finger ONLY (Pointing hand) -> DRAW
-    // Ignore thumb as thumb position can be ambiguous while pointing
+    // 3. Index finger ONLY -> DRAW
     if (indexUp && !middleUp && !ringUp && !pinkyUp) {
       return GESTURES.DRAW;
     }

@@ -105,8 +105,8 @@ export class TransformEngine {
     if (!stroke) return;
 
     // pinchDelta is the change in normalized pinch distance
-    // Multiply by a sensitivity factor to make it feel responsive
-    const scaleFactor = 1 + (pinchDelta * 8);
+    // Multiply by a sensitivity factor to make it feel responsive (increased by 20%)
+    const scaleFactor = 1 + (pinchDelta * 9.6);
     stroke.transform.scale *= scaleFactor;
 
     // Clamp scale
@@ -123,7 +123,8 @@ export class TransformEngine {
     const stroke = this.strokeManager.getStroke(this.selectedStrokeId);
     if (!stroke) return;
 
-    stroke.transform.rotation += angleDelta;
+    // Multiply by 1.2 to increase rotation sensitivity by 20%
+    stroke.transform.rotation += angleDelta * 1.2;
   }
 
   /**
